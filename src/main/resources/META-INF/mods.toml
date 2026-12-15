@@ -43,7 +43,7 @@ authors="${mod_authors}" #optional
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''${mod_description}'''
-# Mod so de servidor: clientes sem o mod podem entrar
+# Server-side mod: clients without it can still join
 displayTest="IGNORE_ALL_VERSION"
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
 [[dependencies.${mod_id}]] #optional

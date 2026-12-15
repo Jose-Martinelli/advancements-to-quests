@@ -61,7 +61,7 @@ public final class AdvancementScreenRedirect {
             return true;
         } catch (ReflectiveOperationException | LinkageError e) {
             reflectionFailed = true;
-            LOGGER.warn("[advquests] Nao foi possivel acessar o FTB Quests; a tela de advancements vanilla sera usada.", e);
+            LOGGER.warn("[advquests] Could not access FTB Quests; the vanilla advancements screen will be used.", e);
             return false;
         }
     }
@@ -71,7 +71,7 @@ public final class AdvancementScreenRedirect {
             openGui.invoke(null);
         } catch (ReflectiveOperationException e) {
             reflectionFailed = true;
-            LOGGER.warn("[advquests] Falha ao abrir o FTB Quests.", e);
+            LOGGER.warn("[advquests] Failed to open FTB Quests.", e);
         }
     }
 
@@ -87,7 +87,7 @@ public final class AdvancementScreenRedirect {
             }
         } catch (Exception e) {
             if (cachedConfig == null) {
-                LOGGER.warn("[advquests] Erro ao ler config/{}; usando valores padrao.", AdvQuestsConfig.FILE_NAME, e);
+                LOGGER.warn("[advquests] Error reading config/{}; using default values.", AdvQuestsConfig.FILE_NAME, e);
                 cachedConfig = new AdvQuestsConfig();
             }
         }

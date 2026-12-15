@@ -347,7 +347,7 @@ public final class QuestGenerator {
                 if (data != null && isManaged(data)) {
                     Files.delete(p);
                     removed++;
-                    LOGGER.info("[advquests] Capitulo removido (aba nao existe mais): {}", p.getFileName());
+                    LOGGER.info("[advquests] Removed chapter (tab no longer exists): {}", p.getFileName());
                 }
             }
         }

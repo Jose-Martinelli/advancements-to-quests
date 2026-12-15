@@ -138,7 +138,7 @@ public final class AdvancementSync {
                     Map<String, Set<String>> loaded = GSON.fromJson(r, SYNCED_TYPE);
                     if (loaded != null) loaded.forEach((k, v) -> synced.put(k, new HashSet<>(v)));
                 } catch (Exception e) {
-                    LOGGER.warn("[advquests] Nao foi possivel ler {}", f, e);
+                    LOGGER.warn("[advquests] Could not read {}", f, e);
                 }
             }
         }
@@ -149,7 +149,7 @@ public final class AdvancementSync {
         try {
             Files.writeString(file(server), GSON.toJson(synced), StandardCharsets.UTF_8);
         } catch (Exception e) {
-            LOGGER.warn("[advquests] Nao foi possivel salvar o estado de sincronizacao", e);
+            LOGGER.warn("[advquests] Could not save the sync state", e);
         }
     }
 

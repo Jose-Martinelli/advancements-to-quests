@@ -1,5 +1,17 @@
 {
   "advquests.reward.xp": "%s XP",
   "advquests.reward.item_count": "%s x%s",
-  "advquests.reward.recipe": "Recipe: %s"
+  "advquests.reward.recipe": "Recipe: %s",
+  "advquests.command.disabled": "advquests is disabled in config/%s",
+  "advquests.command.regenerate.success": "Generated %s groups, %s chapters and %s quests (%s with item tasks) from advancements.",
+  "advquests.command.regenerate.reload_failed": "Could not reload FTB Quests; the new quests will appear after a server restart.",
+  "advquests.command.regenerate.error": "Error generating quests: %s",
+  "advquests.command.tabs.none": "No advancement tabs found.",
+  "advquests.command.tabs.none_mod": "No advancement tabs from mod \"%s\".",
+  "advquests.command.tabs.header": "%s advancement tab(s) (click a reference to copy it):",
+  "advquests.command.tabs.header_mod": "%s advancement tab(s) from %s (click a reference to copy it):",
+  "advquests.command.tabs.hover": "Click to copy\nRoot: %s",
+  "advquests.command.tabs.excluded": "ignored (exclude)",
+  "advquests.command.tabs.no_group": "no group",
+  "advquests.command.tabs.error": "Error listing tabs: %s"
 }

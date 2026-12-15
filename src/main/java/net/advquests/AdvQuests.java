@@ -55,14 +55,14 @@ public final class AdvQuests {
         try {
             AdvQuestsConfig config = AdvQuestsConfig.load(configDir());
             if (!config.enabled || !config.regenerateOnStart) {
-                LOGGER.info("[advquests] Geracao automatica desativada na config.");
+                LOGGER.info("[advquests] Automatic generation is disabled in the config.");
                 return;
             }
             QuestGenerator.Result r = generate(event.getServer(), config, false);
-            LOGGER.info("[advquests] Gerados {} grupos, {} capitulos e {} quests ({} com tasks de item; {} capitulos antigos removidos).",
+            LOGGER.info("[advquests] Generated {} groups, {} chapters and {} quests ({} with item tasks; {} old chapters removed).",
                     r.groups(), r.chapters(), r.quests(), r.itemQuests().size(), r.removedChapters());
         } catch (Exception e) {
-            LOGGER.error("[advquests] Falha ao gerar as quests a partir dos advancements", e);
+            LOGGER.error("[advquests] Failed to generate quests from advancements", e);
         }
     }
 
@@ -84,7 +84,7 @@ public final class AdvQuests {
         try {
             AdvQuestsConfig config = AdvQuestsConfig.load(configDir());
             if (!config.enabled) {
-                source.sendFailure(Component.literal("advquests esta desativado em config/" + AdvQuestsConfig.FILE_NAME));
+                source.sendFailure(tr("advquests.command.disabled", "advquests is disabled in config/%s", AdvQuestsConfig.FILE_NAME));
                 return 0;
             }
             MinecraftServer server = source.getServer();
@@ -100,17 +100,17 @@ public final class AdvQuests {
             int reloaded = server.getCommands().performPrefixedCommand(
                     server.createCommandSourceStack().withSuppressedOutput(), "ftbquests reload");
 
-            source.sendSuccess(() -> Component.literal(String.format(
-                    "Gerados %d grupos, %d capitulos e %d quests (%d com tasks de item) a partir dos advancements.",
-                    r.groups(), r.chapters(), r.quests(), r.itemQuests().size())).withStyle(ChatFormatting.GREEN), true);
+            source.sendSuccess(() -> tr("advquests.command.regenerate.success",
+                    "Generated %s groups, %s chapters and %s quests (%s with item tasks) from advancements.",
+                    r.groups(), r.chapters(), r.quests(), r.itemQuests().size()).withStyle(ChatFormatting.GREEN), true);
             if (reloaded <= 0) {
-                source.sendFailure(Component.literal(
-                        "Nao foi possivel recarregar o FTB Quests; as quests novas aparecem ao reiniciar o servidor."));
+                source.sendFailure(tr("advquests.command.regenerate.reload_failed",
+                        "Could not reload FTB Quests; the new quests will appear after a server restart."));
             }
             return r.quests();
         } catch (Exception e) {
-            LOGGER.error("[advquests] Falha no /advquests regenerate", e);
-            source.sendFailure(Component.literal("Erro ao gerar quests: " + e.getMessage()));
+            LOGGER.error("[advquests] /advquests regenerate failed", e);
+            source.sendFailure(tr("advquests.command.regenerate.error", "Error generating quests: %s", String.valueOf(e.getMessage())));
             return 0;
         }
     }
@@ -128,14 +128,16 @@ public final class AdvQuests {
                     .sorted(Comparator.comparing(a -> a.getId().toString()))
                     .toList();
             if (roots.isEmpty()) {
-                source.sendFailure(Component.literal(modid == null
-                        ? "Nenhuma aba de advancements encontrada."
-                        : "Nenhuma aba de advancements do mod \"" + modid + "\"."));
+                source.sendFailure(modid == null
+                        ? tr("advquests.command.tabs.none", "No advancement tabs found.")
+                        : tr("advquests.command.tabs.none_mod", "No advancement tabs from mod \"%s\".", modid));
                 return 0;
             }
 
-            source.sendSuccess(() -> Component.literal(roots.size() + " aba(s) de advancements"
-                    + (modid == null ? "" : " de " + modid) + " (clique na referencia para copiar):")
+            source.sendSuccess(() -> (modid == null
+                    ? tr("advquests.command.tabs.header", "%s advancement tab(s) (click a reference to copy it):", roots.size())
+                    : tr("advquests.command.tabs.header_mod", "%s advancement tab(s) from %s (click a reference to copy it):",
+                            roots.size(), modid))
                     .withStyle(ChatFormatting.GOLD), false);
 
             for (Advancement root : roots) {
@@ -146,17 +148,17 @@ public final class AdvQuests {
                         .withColor(ChatFormatting.AQUA)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, ref))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                                Component.literal("Clique para copiar\nRaiz: " + rootId))));
+                                tr("advquests.command.tabs.hover", "Click to copy\nRoot: %s", rootId))));
                 line.append(Component.literal(" - ").withStyle(ChatFormatting.DARK_GRAY));
                 line.append(root.getDisplay().getTitle().copy().withStyle(ChatFormatting.WHITE));
                 line.append(Component.literal(" -> ").withStyle(ChatFormatting.DARK_GRAY));
 
                 if (config.isTabExcluded(rootId)) {
-                    line.append(Component.literal("ignorada (exclude)").withStyle(ChatFormatting.RED));
+                    line.append(tr("advquests.command.tabs.excluded", "ignored (exclude)").withStyle(ChatFormatting.RED));
                 } else {
                     AdvQuestsConfig.GroupMatch m = config.findGroup(rootId);
                     if (m.group() == null) {
-                        line.append(Component.literal("sem grupo").withStyle(ChatFormatting.GRAY));
+                        line.append(tr("advquests.command.tabs.no_group", "no group").withStyle(ChatFormatting.GRAY));
                     } else if (m.pattern() == null) {
                         line.append(Component.literal(m.group().id + " (default_group)").withStyle(ChatFormatting.GRAY));
                     } else {
@@ -168,8 +170,8 @@ public final class AdvQuests {
             }
             return roots.size();
         } catch (Exception e) {
-            LOGGER.error("[advquests] Falha no /advquests tabs", e);
-            source.sendFailure(Component.literal("Erro ao listar abas: " + e.getMessage()));
+            LOGGER.error("[advquests] /advquests tabs failed", e);
+            source.sendFailure(tr("advquests.command.tabs.error", "Error listing tabs: %s", String.valueOf(e.getMessage())));
             return 0;
         }
     }
@@ -183,6 +185,14 @@ public final class AdvQuests {
                 .generate(server.getAdvancements().getAllAdvancements(), resetLayout);
         AdvancementSync.setItemQuests(server, result.itemQuests());
         return result;
+    }
+
+    /**
+     * Mensagem traduzivel com fallback em ingles: o mod roda so no servidor, entao clientes sem o mod
+     * (sem os arquivos de idioma) veem o texto em ingles em vez da chave crua.
+     */
+    private static MutableComponent tr(String key, String fallback, Object... args) {
+        return Component.translatableWithFallback(key, fallback, args);
     }
 
     private static Path configDir() {

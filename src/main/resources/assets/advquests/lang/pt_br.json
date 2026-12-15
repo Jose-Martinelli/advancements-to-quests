@@ -1,5 +1,17 @@
 {
   "advquests.reward.xp": "%s de XP",
   "advquests.reward.item_count": "%s x%s",
-  "advquests.reward.recipe": "Receita: %s"
+  "advquests.reward.recipe": "Receita: %s",
+  "advquests.command.disabled": "O advquests está desativado em config/%s",
+  "advquests.command.regenerate.success": "Gerados %s grupos, %s capítulos e %s quests (%s com tasks de item) a partir dos advancements.",
+  "advquests.command.regenerate.reload_failed": "Não foi possível recarregar o FTB Quests; as quests novas aparecem ao reiniciar o servidor.",
+  "advquests.command.regenerate.error": "Erro ao gerar quests: %s",
+  "advquests.command.tabs.none": "Nenhuma aba de advancements encontrada.",
+  "advquests.command.tabs.none_mod": "Nenhuma aba de advancements do mod \"%s\".",
+  "advquests.command.tabs.header": "%s aba(s) de advancements (clique na referência para copiar):",
+  "advquests.command.tabs.header_mod": "%s aba(s) de advancements de %s (clique na referência para copiar):",
+  "advquests.command.tabs.hover": "Clique para copiar\nRaiz: %s",
+  "advquests.command.tabs.excluded": "ignorada (exclude)",
+  "advquests.command.tabs.no_group": "sem grupo",
+  "advquests.command.tabs.error": "Erro ao listar abas: %s"
 }

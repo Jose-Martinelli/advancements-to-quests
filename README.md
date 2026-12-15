@@ -1,104 +1,106 @@
 # Advancements to Quests (`advquests`)
 
+**English** | [Português](README.pt-BR.md)
+
 <p align="center">
   <img src="icon.png" alt="Advancements to Quests" width="128" height="128">
 </p>
 
-Mod para **Minecraft Forge 1.20.1** que converte todos os advancements registrados no modpack (vanilla e de mods) em capítulos do **FTB Quests**, para acompanhar o progresso pela interface do FTB Quests.
+A **Minecraft Forge 1.20.1** mod that converts every advancement registered in the modpack (vanilla and modded) into **FTB Quests** chapters, so progress can be tracked from the FTB Quests interface.
 
 | | |
 |---|---|
 | Mod ID | `advquests` |
-| Versão | `1.0.0` |
+| Version | `1.0.0` |
 | Loader | Forge 47.x (`1.20.1`) |
-| Dependência obrigatória | FTB Quests `2001.4+` |
-| Licença | [LGPL-3.0](LICENSE.txt) |
-| Autor | Droiderbr |
+| Required dependency | FTB Quests `2001.4+` |
+| License | [LGPL-3.0](LICENSE.txt) |
+| Author | Droiderbr |
 
-## Pré-requisitos
+## Requirements
 
-**Para jogar / servidor**
+**To play / run a server**
 
 - Minecraft **1.20.1**
 - Forge **47.x**
-- [FTB Quests](https://www.curseforge.com/minecraft/mc-mods/ftb-quests-forge) (e dependências usuais: FTB Library, FTB Teams, Architectury)
+- [FTB Quests](https://www.curseforge.com/minecraft/mc-mods/ftb-quests-forge) (and its usual dependencies: FTB Library, FTB Teams, Architectury)
 
-**Para desenvolver / build**
+**To develop / build**
 
 - JDK **17**
-- Git + Gradle Wrapper (`./gradlew`; não precisa instalar Gradle globalmente)
+- Git + Gradle Wrapper (`./gradlew`; no global Gradle install needed)
 
-## Estrutura do projeto
+## Project structure
 
 ```
 advancements-to-quests/
-├── icon.png                     # Ícone do repositório / README
-├── build.gradle                 # Build ForgeGradle + deps runtime do FTB
-├── gradle.properties            # Versões MC/Forge/mod e FTB
+├── icon.png                     # Repository / README icon
+├── build.gradle                 # ForgeGradle build + FTB runtime deps
+├── gradle.properties            # MC/Forge/mod and FTB versions
 ├── settings.gradle
 ├── src/main/java/net/advquests/
-│   ├── AdvQuests.java           # Entrada do mod, eventos e comando /advquests
-│   ├── client/                  # Redirecionamento da tela de advancements
-│   ├── config/                  # Leitura de config/advquests.json
-│   ├── generator/               # Geração de capítulos, tasks e recompensas
-│   ├── snbt/                    # Leitura/escrita SNBT do FTB Quests
-│   └── sync/                    # Sincronização advancement ↔ quest de item
+│   ├── AdvQuests.java           # Mod entry point, events and /advquests command
+│   ├── client/                  # Advancements screen redirect
+│   ├── config/                  # Reads config/advquests.json
+│   ├── generator/               # Generates chapters, tasks and rewards
+│   ├── snbt/                    # FTB Quests SNBT reading/writing
+│   └── sync/                    # Advancement ↔ item quest sync
 └── src/main/resources/
-    ├── icon.png                 # Logo no menu de mods (mods.toml logoFile)
+    ├── icon.png                 # Mod menu logo (mods.toml logoFile)
     ├── META-INF/mods.toml
     ├── advquests_default_config.json
     └── assets/advquests/lang/   # en_us, pt_br
 ```
 
-Não há API HTTP nem variáveis de ambiente: a configuração é o arquivo JSON abaixo.
+There is no HTTP API and no environment variables: configuration is the JSON file described below.
 
-## Instalação (jogador / servidor)
+## Installation (player / server)
 
-1. Coloque o jar em `mods/` (cliente e/ou servidor).
-2. Garanta que o FTB Quests esteja instalado no mesmo lado em que o mod deve gerar/sincronizar quests.
-3. Na primeira execução do servidor, o mod cria `config/advquests.json` e gera `config/ftbquests/quests/` antes do FTB Quests carregar.
-4. Opcional no cliente: com `replace_advancements_screen`, o botão/tecla de advancements abre o FTB Quests (vale a config do **cliente** em servidor dedicado).
+1. Put the jar in `mods/` (client and/or server).
+2. Make sure FTB Quests is installed on the same side where the mod should generate/sync quests.
+3. On the first server start, the mod creates `config/advquests.json` and generates `config/ftbquests/quests/` before FTB Quests loads.
+4. Optional on the client: with `replace_advancements_screen`, the advancements button/key opens FTB Quests (on a dedicated server, the **client** config applies).
 
-## Desenvolvimento
+## Development
 
 ```bash
-# Dependências e runs de desenvolvimento (Forge MDK)
-./gradlew genIntellijRuns   # ou genEclipseRuns
+# Dependencies and dev runs (Forge MDK)
+./gradlew genIntellijRuns   # or genEclipseRuns
 
-# Cliente / servidor de teste (FTB entra como runtimeOnly)
+# Test client / server (FTB is added as runtimeOnly)
 ./gradlew runClient
 ./gradlew runServer
 
-# Artefato de produção
+# Production artifact
 ./gradlew build
 # → build/libs/advquests-1.0.0.jar
 ```
 
-O mod **não compila contra o FTB Quests**: só gera arquivos `.snbt`. As deps FTB no `build.gradle` são `runtimeOnly`, para testar com `runClient` / `runServer`.
+The mod **does not compile against FTB Quests**: it only generates `.snbt` files. The FTB deps in `build.gradle` are `runtimeOnly`, for testing with `runClient` / `runServer`.
 
-Formato SNBT alinhado ao FTB Quests **2001.4.22** (1.20.1).
+SNBT format matches FTB Quests **2001.4.22** (1.20.1).
 
-## Como funciona
+## How it works
 
-- No `ServerStartingEvent`, o mod lê os advancements e escreve em `config/ftbquests/quests/` **antes** do FTB Quests carregar (ele lê no `ServerStartedEvent`).
-- **Cada aba** de advancements vira um **capítulo** (título, descrição e ícone do advancement raiz).
-- **Cada advancement com display** vira uma **quest** (task `advancement`, ou tasks de item quando aplicável).
-  - Títulos/descrições em JSON traduzível (idioma do jogador).
-  - Posição e dependências seguem a árvore original.
-  - Formato/tamanho por tipo (task, goal, challenge).
-  - Ocultos: só aparecem depois de completados (configurável).
-  - Concedidos sozinhos (gatilho `minecraft:tick`, localização ou inventário sem condições, como as raízes de abas de mods ganhas ao entrar no mundo): completam **sem notificação** de "quest completed" (`silence_auto_advancements`).
-- **IDs determinísticos** (hash do ID do advancement + tag `advquests`): regenerar não apaga progresso.
-- **Conteúdo manual do FTB Quests não é tocado** (só entradas com a tag do mod).
-- Capítulo de mod removido do pack é apagado automaticamente.
+- On `ServerStartingEvent`, the mod reads the advancements and writes to `config/ftbquests/quests/` **before** FTB Quests loads (it reads on `ServerStartedEvent`).
+- **Each advancement tab** becomes a **chapter** (title, description and icon of the root advancement).
+- **Each advancement with a display** becomes a **quest** (an `advancement` task, or item tasks when applicable).
+  - Titles/descriptions as translatable JSON (in the player's language).
+  - Position and dependencies follow the original tree.
+  - Shape/size by frame type (task, goal, challenge).
+  - Hidden advancements: only appear after being completed (configurable).
+  - Self-granted advancements (`minecraft:tick` trigger, or location/inventory with no conditions, such as mod tab roots granted when joining the world) complete **without** the "quest completed" notification (`silence_auto_advancements`).
+- **Deterministic IDs** (hash of the advancement ID + `advquests` tag): regenerating does not wipe progress.
+- **Manual FTB Quests content is never touched** (only entries tagged by the mod).
+- Chapters from mods removed from the pack are deleted automatically.
 
-## Configuração: `config/advquests.json`
+## Configuration: `config/advquests.json`
 
-Criado na primeira execução; aceita comentários `//` e `/* */` (JSON leniente do Gson). Modelo embutido: `src/main/resources/advquests_default_config.json`.
+Created on first run; supports `//` and `/* */` comments (Gson lenient JSON). Bundled template: `src/main/resources/advquests_default_config.json`.
 
-Não usa variáveis de ambiente nem `.env` — só este JSON em disco.
+No environment variables or `.env` — only this JSON on disk.
 
-O mais importante são os **grupos**: cada aba entra no grupo cujo `match` casar com o ID do advancement raiz. Se padrões de grupos diferentes casarem com a mesma aba, vence o **mais específico** (ID exato > referência de aba > curinga com `:` > namespace); em empate, vence o grupo que vem primeiro.
+The most important part is the **groups**: each tab goes into the group whose `match` matches the root advancement ID. If patterns from different groups match the same tab, the **most specific** wins (exact ID > tab reference > wildcard with `:` > namespace); on a tie, the group listed first wins.
 
 ```json
 "groups": [
@@ -107,16 +109,16 @@ O mais importante são os **grupos**: cada aba entra no grupo cujo `match` casar
 ]
 ```
 
-Padrões aceitos (`match` e `exclude`):
+Accepted patterns (`match` and `exclude`):
 
-- `"botania"` — namespace inteiro (`botania:*`)
-- `"minecraft:story/*"` — curinga (`*` / `?`)
-- `"botania:main"` — **referência de aba**: casa com a raiz `botania:main/root` (útil quando um mod tem várias abas)
-- `"create:root"` — ID exato do advancement raiz/advancement
+- `"botania"` — whole namespace (`botania:*`)
+- `"minecraft:story/*"` — wildcard (`*` / `?`)
+- `"botania:main"` — **tab reference**: matches the root `botania:main/root` (useful when a mod has several tabs)
+- `"create:root"` — exact ID of the root advancement/advancement
 
-Abas sem match vão para `default_group` (`null` = sem grupo).
+Tabs with no match go to `default_group` (`null` = no group).
 
-Exemplo: o mod inteiro no grupo Tech, mas uma aba dele em Magic (a ordem dos grupos não importa):
+Example: the whole mod in the Tech group, but one of its tabs in Magic (group order does not matter):
 
 ```json
 "groups": [
@@ -125,66 +127,66 @@ Exemplo: o mod inteiro no grupo Tech, mas uma aba dele em Magic (a ordem dos gru
 ]
 ```
 
-Para descobrir as abas e suas referências, use `/advquests tabs` (ou `/advquests tabs <modid>`) no jogo: lista cada aba com a referência (clique copia), o título e o grupo em que caiu com a config atual.
+To discover tabs and their references, use `/advquests tabs` (or `/advquests tabs <modid>`) in game: it lists each tab with its reference (click to copy), its title and the group it falls into with the current config.
 
-| Opção | Efeito resumido |
+| Option | Summary |
 |---|---|
-| `enabled` / `regenerate_on_start` | Liga o mod / regenera ao subir o servidor |
-| `keep_manual_positions` | Preserva posições editadas no editor FTB |
-| `replace_advancements_screen` | Cliente: botão/tecla abrem o FTB Quests |
-| `vanilla_screen_with_shift` | Cliente: Shift abre a tela vanilla |
+| `enabled` / `regenerate_on_start` | Enables the mod / regenerates on server start |
+| `keep_manual_positions` | Keeps positions edited in the FTB editor |
+| `replace_advancements_screen` | Client: button/key opens FTB Quests |
+| `vanilla_screen_with_shift` | Client: Shift opens the vanilla screen |
 | `progression_mode` | `flexible` / `linear` / `default` |
-| `show_rewards` / `max_reward_items` | Exibe recompensas do advancement (sem duplicar entrega) |
-| `item_display` / `max_item_tasks` | Tasks de item vs task de advancement |
+| `show_rewards` / `max_reward_items` | Shows the advancement's rewards (without duplicating them) |
+| `item_display` / `max_item_tasks` | Item tasks vs advancement task |
 | `hidden_advancements` | `invisible` / `visible` / `skip` |
-| `layout` / `max_column_size` | `compact` (filhos em grade, padrão) ou `vanilla`; máximo de quests por coluna |
-| `spacing_x` / `spacing_y` | Escala das posições calculadas |
-| `shapes` / `sizes` | Formato e tamanho por frame (`task` / `goal` / `challenge`) |
-| `exclude` | Globs de advancements/abas ignorados |
-| `groups` / `default_group` | Organização dos capítulos |
+| `layout` / `max_column_size` | `compact` (children in a grid, default) or `vanilla`; max quests per column |
+| `spacing_x` / `spacing_y` | Scale of the computed positions |
+| `shapes` / `sizes` | Shape and size per frame (`task` / `goal` / `challenge`) |
+| `exclude` | Globs of ignored advancements/tabs |
+| `groups` / `default_group` | Chapter organization |
 
-## Recompensas
+## Rewards
 
-Com `"show_rewards": true`, a quest mostra XP, itens de loot table e receitas desbloqueadas.
+With `"show_rewards": true`, the quest shows XP, loot table items and unlocked recipes.
 
-**Não há duplicação de prêmio:** recompensas usam tipo `custom` + `no_toast` (só exibição). Quem entrega o prêmio continua sendo o advancement vanilla.
+**Rewards are never duplicated:** they use the `custom` type + `no_toast` (display only). The vanilla advancement is still what actually grants the reward.
 
-Loot aleatório lista itens possíveis até `max_reward_items`. Recompensas `function` (comandos) não são listadas.
+Random loot lists possible items up to `max_reward_items`. `function` rewards (commands) are not listed.
 
-## Quests de obter/craftar item
+## Obtain/craft item quests
 
-Com `"item_display": "requirements"` (padrão), critérios de item viram **tasks de item** do FTB Quests (não consomem; clique abre JEI/REI/EMI).
+With `"item_display": "requirements"` (default), item criteria become FTB Quests **item tasks** (not consumed; clicking opens JEI/REI/EMI).
 
-| Critério | Tasks |
+| Criterion | Tasks |
 |---|---|
-| Um item | 1 obrigatória |
-| Todos de vários | 1 obrigatória por item |
-| Um entre vários / tags | 1 **opcional** por item (qualquer uma conclui) |
-| `recipe_crafted` | Item resultante + `only_from_crafting` |
-| `count` | Quantidade da task |
+| One item | 1 required |
+| All of several | 1 required per item |
+| One of several / tags | 1 **optional** per item (any one completes it) |
+| `recipe_crafted` | Resulting item + `only_from_crafting` |
+| `count` | Task quantity |
 
-Quando o jogador ganha o advancement, o mod conclui a quest (`/ftbquests change_progress`). Progresso já sincronizado fica em `<mundo>/advquests_synced.json`.
+When the player earns the advancement, the mod completes the quest (`/ftbquests change_progress`). Already-synced progress is stored in `<world>/advquests_synced.json`.
 
-Mantém task de advancement quando não dá para representar com itens (NBT, durabilidade, encantamento, comer/usar, matar/explorar, misturas ALL/ANY, acima de `max_item_tasks`). Com `"item_display": "off"`, tudo usa task de advancement.
+An advancement task is kept when the criterion can't be represented with items (NBT, durability, enchantments, eating/using, killing/exploring, ALL/ANY mixes, above `max_item_tasks`). With `"item_display": "off"`, everything uses advancement tasks.
 
-## Comandos (permissão ≥ 2)
+## Commands (permission level ≥ 2)
 
-| Comando | Efeito |
+| Command | Effect |
 |---|---|
-| `/advquests regenerate` | Regenera a partir da config e roda `/ftbquests reload` |
-| `/advquests regenerate reset_layout` | Igual, descartando posições manuais |
-| `/advquests tabs [modid]` | Lista as abas de advancements, a referência para `match`/`exclude` e o grupo de cada uma |
+| `/advquests regenerate` | Regenerates from the config and runs `/ftbquests reload` |
+| `/advquests regenerate reset_layout` | Same, discarding manual positions |
+| `/advquests tabs [modid]` | Lists advancement tabs, their reference for `match`/`exclude` and each one's group |
 
-## Arquivos em runtime (servidor)
+## Runtime files (server)
 
-| Caminho | Uso |
+| Path | Purpose |
 |---|---|
-| `config/advquests.json` | Config do mod |
-| `config/ftbquests/quests/` | Capítulos/quests gerados (`.snbt`) |
-| `<mundo>/advquests_synced.json` | Quest IDs já sincronizados por jogador |
+| `config/advquests.json` | Mod config |
+| `config/ftbquests/quests/` | Generated chapters/quests (`.snbt`) |
+| `<world>/advquests_synced.json` | Quest IDs already synced per player |
 
-## Segurança / produção
+## Security / production
 
-- Sem chaves de API, tokens ou URLs sensíveis no código.
-- Sem `.env`: configuração só via JSON em disco.
-- Logs: `info`/`error`/`warn` de ciclo de vida e falhas; `debug` só para loot tables opcionais.
+- No API keys, tokens or sensitive URLs in the code.
+- No `.env`: configuration only via JSON on disk.
+- Logs: `info`/`error`/`warn` for lifecycle and failures; `debug` only for optional loot tables.

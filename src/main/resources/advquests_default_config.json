@@ -1,128 +1,128 @@
 // ============================================================================
-//  Advancements to Quests - configuracao
-//  Este arquivo aceita comentarios (// ou /* */).
+//  Advancements to Quests - configuration
+//  This file accepts comments (// or /* */).
 //
-//  Cada ABA de advancements (uma arvore com um advancement raiz) vira um
-//  CAPITULO do FTB Quests. Os capitulos sao organizados em GRUPOS de
-//  capitulos, definidos abaixo em "groups".
+//  Each advancement TAB (a tree with one root advancement) becomes an
+//  FTB Quests CHAPTER. Chapters are organized into chapter GROUPS,
+//  defined below in "groups".
 //
-//  Depois de editar, rode /advquests regenerate no jogo (ou reinicie o servidor).
+//  After editing, run /advquests regenerate in game (or restart the server).
 // ============================================================================
 {
-  // Liga/desliga o mod inteiro.
+  // Turns the whole mod on/off.
   "enabled": true,
 
-  // Gera os capitulos automaticamente toda vez que o servidor inicia.
+  // Generates the chapters automatically every time the server starts.
   "regenerate_on_start": true,
 
-  // Se voce mover quests no editor do FTB Quests, mantem as posicoes que voce
-  // escolheu nas proximas geracoes. Para voltar ao layout automatico, use
+  // If you move quests in the FTB Quests editor, keeps the positions you
+  // chose on future generations. To go back to the automatic layout, use
   // /advquests regenerate reset_layout
   "keep_manual_positions": true,
 
-  // [CLIENTE] O botao "Advancements" do menu de pause e a tecla de advancements
-  // (L por padrao) abrem o FTB Quests em vez da tela vanilla.
-  // Em servidor dedicado, vale a config do cliente de cada jogador.
+  // [CLIENT] The "Advancements" button in the pause menu and the advancements
+  // key (L by default) open FTB Quests instead of the vanilla screen.
+  // On a dedicated server, each player's client config applies.
   "replace_advancements_screen": true,
 
-  // [CLIENTE] Segurar Shift ao abrir mostra a tela vanilla de advancements.
+  // [CLIENT] Holding Shift while opening shows the vanilla advancements screen.
   "vanilla_screen_with_shift": true,
 
-  // Modo de progressao dos capitulos gerados:
-  //   "flexible" -> igual ao vanilla: da para completar um advancement filho
-  //                 antes do pai (recomendado)
-  //   "linear"   -> so libera a quest depois que a anterior foi completada
-  //   "default"  -> usa o padrao definido no proprio FTB Quests
+  // Progression mode of the generated chapters:
+  //   "flexible" -> like vanilla: a child advancement can be completed
+  //                 before its parent (recommended)
+  //   "linear"   -> a quest only unlocks after the previous one is completed
+  //   "default"  -> uses the default set in FTB Quests itself
   "progression_mode": "flexible",
 
-  // Mostra na quest as recompensas do advancement (XP, itens, receitas).
-  // Sao so para exibicao: o resgate e automatico e nao entrega nada; o premio de
-  // verdade continua vindo do proprio advancement, entao nao ha duplicacao.
+  // Shows the advancement's rewards (XP, items, recipes) in the quest.
+  // Display only: claiming is automatic and gives nothing; the real reward
+  // still comes from the advancement itself, so nothing is duplicated.
   "show_rewards": true,
 
-  // Maximo de itens de loot table mostrados por quest (loot tables aleatorias
-  // mostram todos os itens possiveis).
+  // Max loot table items shown per quest (random loot tables show every
+  // possible item).
   "max_reward_items": 8,
 
-  // Advancements do tipo "obter/craftar item":
-  //   "requirements" -> os itens do criterio viram as proprias tasks da quest (no
-  //                     lugar da task de advancement). Clicar no item abre a receita
-  //                     (JEI/REI/EMI). "Todos os itens" = tasks obrigatorias;
-  //                     "um entre varios" = tasks opcionais (qualquer uma conclui).
-  //                     Ganhar o advancement tambem conclui a quest. (padrao)
-  //   "off"          -> sempre usa a task de advancement
-  // Criterios que nao da para representar fielmente com itens (NBT, encantamento,
-  // comer/usar item, combinacoes mistas...) continuam com a task de advancement.
+  // "Obtain/craft item" advancements:
+  //   "requirements" -> the criterion's items become the quest's own tasks
+  //                     (instead of the advancement task). Clicking an item opens
+  //                     its recipe (JEI/REI/EMI). "All items" = required tasks;
+  //                     "one of several" = optional tasks (any one completes it).
+  //                     Earning the advancement also completes the quest. (default)
+  //   "off"          -> always uses the advancement task
+  // Criteria that can't be faithfully represented with items (NBT, enchantments,
+  // eating/using an item, mixed combinations...) keep the advancement task.
   "item_display": "requirements",
 
-  // Se o advancement aceitar mais itens que isso, usa a task de advancement.
+  // If the advancement accepts more items than this, the advancement task is used.
   "max_item_tasks": 6,
 
-  // O que fazer com advancements ocultos (hidden) do vanilla/mods:
-  //   "invisible" -> a quest so aparece depois de completada (igual ao vanilla)
-  //   "visible"   -> mostra normalmente
-  //   "skip"      -> nao gera quest para eles
+  // What to do with hidden advancements from vanilla/mods:
+  //   "invisible" -> the quest only shows up after being completed (like vanilla)
+  //   "visible"   -> shown normally
+  //   "skip"      -> no quest is generated for them
   "hidden_advancements": "invisible",
 
-  // Nao mostra a notificacao "quest completed" para advancements concedidos
-  // sozinhos, como as raizes de abas de mods que voce ganha so de entrar no mundo.
+  // Hides the "quest completed" notification for self-granted advancements,
+  // such as mod tab roots you get just by joining the world.
   "silence_auto_advancements": true,
 
-  // Como posicionar as quests no capitulo:
-  //   "compact" -> arvore da esquerda para a direita, mas os filhos sem
-  //                descendentes ficam em uma grade de varias colunas ao lado do
-  //                pai, em vez de uma coluna gigante (padrao)
-  //   "vanilla" -> copia as posicoes da tela de advancements
-  // Quests que voce moveu no editor nao mudam (veja keep_manual_positions);
-  // para aplicar a mudanca em tudo, use /advquests regenerate reset_layout
+  // How quests are positioned in the chapter:
+  //   "compact" -> left-to-right tree, but children without descendants are
+  //                placed in a multi-column grid next to their parent instead
+  //                of one giant column (default)
+  //   "vanilla" -> copies the positions from the advancements screen
+  // Quests you moved in the editor don't change (see keep_manual_positions);
+  // to apply the change to everything, use /advquests regenerate reset_layout
   "layout": "compact",
 
-  // [compact] Maximo de quests por coluna na grade de filhos de um mesmo pai.
-  // Menor = abas mais largas e baixas; maior = mais altas e estreitas.
+  // [compact] Max quests per column in the grid of children of one parent.
+  // Smaller = wider, shorter tabs; larger = taller, narrower ones.
   "max_column_size": 5,
 
-  // Espacamento entre as quests (multiplica as posicoes calculadas).
+  // Spacing between quests (multiplies the computed positions).
   "spacing_x": 1.5,
   "spacing_y": 1.5,
 
-  // Formato e tamanho da quest por tipo de advancement.
-  // Formatos validos: circle, square, rsquare, diamond, pentagon, hexagon,
-  //                   octagon, heart, gear, none
+  // Quest shape and size per advancement type.
+  // Valid shapes: circle, square, rsquare, diamond, pentagon, hexagon,
+  //               octagon, heart, gear, none
   "shapes": { "task": "square", "goal": "rsquare", "challenge": "gear" },
   "sizes":  { "task": 1.0,      "goal": 1.25,      "challenge": 1.5 },
 
-  // Advancements (ou abas inteiras) que NAO devem virar quests.
-  // Padroes aceitos:
-  //   "minecraft:story/mine_stone"  -> um advancement especifico
-  //   "minecraft:story/*"           -> curinga
-  //   "algummod"                    -> todos os advancements do namespace "algummod"
-  //   "algummod:aba"                -> uma aba especifica (raiz "algummod:aba/root")
-  // Se o padrao casar com o advancement RAIZ, a aba inteira e ignorada.
-  // Use /advquests tabs [modid] no jogo para ver as abas e suas referencias.
+  // Advancements (or whole tabs) that should NOT become quests.
+  // Accepted patterns:
+  //   "minecraft:story/mine_stone"  -> one specific advancement
+  //   "minecraft:story/*"           -> wildcard
+  //   "somemod"                     -> every advancement in the "somemod" namespace
+  //   "somemod:tab"                 -> one specific tab (root "somemod:tab/root")
+  // If the pattern matches the ROOT advancement, the whole tab is ignored.
+  // Use /advquests tabs [modid] in game to see the tabs and their references.
   "exclude": [
   ],
 
-  // Grupos de capitulos. Cada ABA de advancements e encaixada pelo ID do seu
-  // advancement raiz (ex.: "minecraft:story/root", "botania:main/root").
+  // Chapter groups. Each advancement TAB is assigned by the ID of its root
+  // advancement (e.g. "minecraft:story/root", "botania:main/root").
   //
-  // Padroes aceitos em "match", do MENOS para o MAIS especifico:
-  //   "create"              -> todas as abas do mod (namespace)
-  //   "minecraft:story/*"   -> curinga (* e ?)
-  //   "create:alguma_aba"   -> referencia de aba: casa com a raiz
-  //                            "create:alguma_aba/root" (e "create:alguma_aba/...")
-  //   "create:root"         -> ID exato do advancement raiz
+  // Accepted patterns in "match", from LEAST to MOST specific:
+  //   "create"              -> every tab from the mod (namespace)
+  //   "minecraft:story/*"   -> wildcard (* and ?)
+  //   "create:some_tab"     -> tab reference: matches the root
+  //                            "create:some_tab/root" (and "create:some_tab/...")
+  //   "create:root"         -> exact ID of the root advancement
   //
-  // Se uma aba casar com padroes de grupos diferentes, vence o MAIS ESPECIFICO,
-  // nao importa a ordem dos grupos. Ex.: com "create" no grupo "tech" e
-  // "create:alguma_aba" no grupo "magic", so essa aba vai para "magic" e o resto
-  // do Create fica em "tech". Em empate, vence o grupo que vem primeiro.
+  // If a tab matches patterns from different groups, the MOST SPECIFIC wins,
+  // regardless of group order. E.g. with "create" in group "tech" and
+  // "create:some_tab" in group "magic", only that tab goes to "magic" and the
+  // rest of Create stays in "tech". On a tie, the group listed first wins.
   //
-  // Para descobrir as abas de um mod e a referencia de cada uma, use no jogo:
-  //   /advquests tabs            (todas)       /advquests tabs create   (so um mod)
-  // A lista mostra tambem em qual grupo cada aba caiu e por qual padrao.
+  // To find a mod's tabs and each one's reference, use in game:
+  //   /advquests tabs            (all)         /advquests tabs create   (one mod)
+  // The list also shows which group each tab fell into and by which pattern.
   //
-  // A ordem dos padroes em "match" tambem define a ordem dos capitulos no grupo.
-  // Grupos sem nenhuma aba no modpack nao aparecem.
+  // The order of patterns in "match" also sets the chapter order in the group.
+  // Groups with no tabs in the modpack don't show up.
   "groups": [
     {
       "id": "vanilla",
@@ -166,8 +166,8 @@
     }
   ],
 
-  // Grupo para as abas que nao casarem com nenhum grupo acima.
-  // Use null para deixa-las soltas (sem grupo) no FTB Quests.
+  // Group for tabs that don't match any group above.
+  // Use null to leave them loose (no group) in FTB Quests.
   "default_group": {
     "id": "other",
     "title": "Other",

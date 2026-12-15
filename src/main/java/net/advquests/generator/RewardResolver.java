@@ -109,7 +109,7 @@ public final class RewardResolver {
                 }
             }
         } catch (Exception e) {
-            LOGGER.debug("[advquests] Nao foi possivel ler a loot table {}", tableId, e);
+            LOGGER.debug("[advquests] Could not read loot table {}", tableId, e);
         }
     }
 

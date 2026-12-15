@@ -108,7 +108,7 @@ public final class Snbt {
         } else if (value == null) {
             sb.append("\"\"");
         } else {
-            throw new IllegalArgumentException("Tipo nao suportado em SNBT: " + value.getClass());
+            throw new IllegalArgumentException("Unsupported type in SNBT: " + value.getClass());
         }
     }
 
@@ -194,7 +194,7 @@ public final class Snbt {
         }
 
         private char next() {
-            if (pos >= s.length()) throw new IllegalStateException("Fim inesperado do SNBT");
+            if (pos >= s.length()) throw new IllegalStateException("Unexpected end of SNBT");
             return s.charAt(pos++);
         }
 
@@ -228,7 +228,7 @@ public final class Snbt {
                 String key = (c == '"' || c == '\'') ? readQuoted(c) : readWord(c);
                 char sep = nextNonSpace();
                 if (sep != ':' && sep != '=') {
-                    throw new IllegalStateException("Esperado ':' depois de '" + key + "', veio '" + sep + "'");
+                    throw new IllegalStateException("Expected ':' after '" + key + "', got '" + sep + "'");
                 }
                 map.put(key, readValue(nextNonSpace()));
             }
@@ -258,7 +258,7 @@ public final class Snbt {
                 if (c == ']') break;
                 if (c == ',') continue;
                 Object v = readValue(c);
-                if (!(v instanceof Number n)) throw new IllegalStateException("Array com valor nao numerico");
+                if (!(v instanceof Number n)) throw new IllegalStateException("Array with non-numeric value");
                 values.add(n);
             }
             switch (type) {
@@ -299,7 +299,7 @@ public final class Snbt {
             boolean escape = false;
             while (true) {
                 char c = next();
-                if (c == '\n') throw new IllegalStateException("String sem fechamento");
+                if (c == '\n') throw new IllegalStateException("Unterminated string");
                 if (escape) {
                     escape = false;
                     switch (c) {

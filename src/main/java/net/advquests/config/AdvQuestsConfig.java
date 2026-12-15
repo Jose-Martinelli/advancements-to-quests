@@ -163,7 +163,7 @@ public final class AdvQuestsConfig {
 
     public static String defaultText() throws IOException {
         try (InputStream in = AdvQuestsConfig.class.getResourceAsStream(DEFAULT_RESOURCE)) {
-            if (in == null) throw new IOException("Config padrao nao encontrada no jar: " + DEFAULT_RESOURCE);
+            if (in == null) throw new IOException("Default config not found in the jar: " + DEFAULT_RESOURCE);
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
