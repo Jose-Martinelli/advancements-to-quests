@@ -119,6 +119,46 @@ public final class CriteriaItemResolver {
         return null; // mistura de E com OU: o FTB Quests nao representa isso numa quest so
     }
 
+    /**
+     * True se o advancement e concedido sozinho, sem o jogador fazer nada (ex.: raizes de abas de mods com o
+     * gatilho {@code minecraft:tick}). Cada grupo de {@code requirements} precisa ter um criterio trivial.
+     */
+    public static boolean isAutoGranted(Advancement adv) {
+        String[][] requirements = adv.getRequirements();
+        if (requirements == null || requirements.length == 0) return false;
+        for (String[] group : requirements) {
+            boolean trivial = false;
+            for (String name : group) {
+                if (isTrivial(adv.getCriteria().get(name))) {
+                    trivial = true;
+                    break;
+                }
+            }
+            if (!trivial) return false;
+        }
+        return true;
+    }
+
+    private static boolean isTrivial(Criterion criterion) {
+        if (criterion == null) return false;
+        try {
+            JsonElement serialized = criterion.serializeToJson();
+            if (serialized == null || !serialized.isJsonObject()) return false;
+            JsonObject json = serialized.getAsJsonObject();
+            String trigger = json.has("trigger") ? json.get("trigger").getAsString() : "";
+            JsonElement cond = json.get("conditions");
+            return switch (trigger) {
+                // dispara a cada tick: concedido ao entrar no mundo
+                case "minecraft:tick" -> true;
+                // sem condicoes: concedido ao entrar no mundo / ao receber qualquer item (kits iniciais)
+                case "minecraft:location", "minecraft:inventory_changed" -> isEmpty(cond);
+                default -> false;
+            };
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private List<Slot> slotsOf(Criterion criterion) {
         if (criterion == null) return null;
         JsonObject json;
@@ -224,7 +264,7 @@ public final class CriteriaItemResolver {
         return null;
     }
 
-    private static boolean isEmpty(JsonElement el) {
+    static boolean isEmpty(JsonElement el) {
         if (el == null || el.isJsonNull()) return true;
         if (el.isJsonObject()) {
             return el.getAsJsonObject().entrySet().stream().allMatch(e -> isEmpty(e.getValue()));

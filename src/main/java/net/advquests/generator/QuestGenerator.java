@@ -93,7 +93,7 @@ public final class QuestGenerator {
 
             String id = adv.getId().toString();
             String rootId = root.getId().toString();
-            if (config.isExcluded(rootId) || config.isExcluded(id)) continue;
+            if (config.isTabExcluded(rootId) || config.isExcluded(id)) continue;
             if (display.isHidden() && "skip".equalsIgnoreCase(config.hiddenAdvancements) && adv != root) continue;
 
             included.add(adv.getId());
@@ -168,9 +168,13 @@ public final class QuestGenerator {
             ch.put("progression_mode", config.progressionMode.toLowerCase());
         }
 
+        Map<ResourceLocation, double[]> autoPositions = "vanilla".equalsIgnoreCase(config.layout)
+                ? Map.of()
+                : TreeLayout.compute(root, tab.members(), included, config.maxColumnSize);
+
         List<Object> quests = new ArrayList<>();
         for (Advancement adv : tab.members()) {
-            quests.add(buildQuest(adv, included, oldPositions));
+            quests.add(buildQuest(adv, included, oldPositions, autoPositions));
         }
         ch.put("quests", quests);
         ch.put("quest_links", new ArrayList<>());
@@ -178,7 +182,8 @@ public final class QuestGenerator {
     }
 
     private Map<String, Object> buildQuest(Advancement adv, Set<ResourceLocation> included,
-                                           Map<String, double[]> oldPositions) {
+                                           Map<String, double[]> oldPositions,
+                                           Map<ResourceLocation, double[]> autoPositions) {
         DisplayInfo display = adv.getDisplay();
         String advId = adv.getId().toString();
         String questId = hexId("quest:" + advId);
@@ -192,9 +197,13 @@ public final class QuestGenerator {
         putIcon(q, display.getIcon());
 
         double[] pos = oldPositions.get(questId);
+        double[] auto = autoPositions.get(adv.getId());
         if (pos != null) {
             q.put("x", pos[0]);
             q.put("y", pos[1]);
+        } else if (auto != null) {
+            q.put("x", round(auto[0] * config.spacingX));
+            q.put("y", round(auto[1] * config.spacingY));
         } else {
             q.put("x", round(display.getX() * config.spacingX));
             q.put("y", round(display.getY() * config.spacingY));
@@ -215,6 +224,11 @@ public final class QuestGenerator {
 
         if (display.isHidden() && "invisible".equalsIgnoreCase(config.hiddenAdvancements)) {
             q.put("invisible", true);
+        }
+
+        // Advancements concedidos sozinhos (ex.: ao entrar no mundo) nao mostram "quest completed".
+        if (config.silenceAutoAdvancements && CriteriaItemResolver.isAutoGranted(adv)) {
+            q.put("disable_toast", true);
         }
 
         List<Object> tasks = new ArrayList<>();

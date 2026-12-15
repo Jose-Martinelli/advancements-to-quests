@@ -64,7 +64,24 @@
   //   "skip"      -> nao gera quest para eles
   "hidden_advancements": "invisible",
 
-  // Espacamento entre as quests (multiplica a posicao da arvore de advancements).
+  // Nao mostra a notificacao "quest completed" para advancements concedidos
+  // sozinhos, como as raizes de abas de mods que voce ganha so de entrar no mundo.
+  "silence_auto_advancements": true,
+
+  // Como posicionar as quests no capitulo:
+  //   "compact" -> arvore da esquerda para a direita, mas os filhos sem
+  //                descendentes ficam em uma grade de varias colunas ao lado do
+  //                pai, em vez de uma coluna gigante (padrao)
+  //   "vanilla" -> copia as posicoes da tela de advancements
+  // Quests que voce moveu no editor nao mudam (veja keep_manual_positions);
+  // para aplicar a mudanca em tudo, use /advquests regenerate reset_layout
+  "layout": "compact",
+
+  // [compact] Maximo de quests por coluna na grade de filhos de um mesmo pai.
+  // Menor = abas mais largas e baixas; maior = mais altas e estreitas.
+  "max_column_size": 5,
+
+  // Espacamento entre as quests (multiplica as posicoes calculadas).
   "spacing_x": 1.5,
   "spacing_y": 1.5,
 
@@ -79,13 +96,31 @@
   //   "minecraft:story/mine_stone"  -> um advancement especifico
   //   "minecraft:story/*"           -> curinga
   //   "algummod"                    -> todos os advancements do namespace "algummod"
+  //   "algummod:aba"                -> uma aba especifica (raiz "algummod:aba/root")
   // Se o padrao casar com o advancement RAIZ, a aba inteira e ignorada.
+  // Use /advquests tabs [modid] no jogo para ver as abas e suas referencias.
   "exclude": [
   ],
 
-  // Grupos de capitulos. Cada aba de advancements entra no PRIMEIRO grupo
-  // cujo "match" casar com o ID do advancement raiz da aba
-  // (ex.: "minecraft:story/root", "botania:main/root").
+  // Grupos de capitulos. Cada ABA de advancements e encaixada pelo ID do seu
+  // advancement raiz (ex.: "minecraft:story/root", "botania:main/root").
+  //
+  // Padroes aceitos em "match", do MENOS para o MAIS especifico:
+  //   "create"              -> todas as abas do mod (namespace)
+  //   "minecraft:story/*"   -> curinga (* e ?)
+  //   "create:alguma_aba"   -> referencia de aba: casa com a raiz
+  //                            "create:alguma_aba/root" (e "create:alguma_aba/...")
+  //   "create:root"         -> ID exato do advancement raiz
+  //
+  // Se uma aba casar com padroes de grupos diferentes, vence o MAIS ESPECIFICO,
+  // nao importa a ordem dos grupos. Ex.: com "create" no grupo "tech" e
+  // "create:alguma_aba" no grupo "magic", so essa aba vai para "magic" e o resto
+  // do Create fica em "tech". Em empate, vence o grupo que vem primeiro.
+  //
+  // Para descobrir as abas de um mod e a referencia de cada uma, use no jogo:
+  //   /advquests tabs            (todas)       /advquests tabs create   (so um mod)
+  // A lista mostra tambem em qual grupo cada aba caiu e por qual padrao.
+  //
   // A ordem dos padroes em "match" tambem define a ordem dos capitulos no grupo.
   // Grupos sem nenhuma aba no modpack nao aparecem.
   "groups": [

@@ -16,10 +16,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Configuracao lida de config/advquests.json (aceita comentarios // e /* */).
- * Os nomes dos campos no JSON sao em snake_case (ex.: spacingX -> spacing_x).
- */
+//
+// Configuracao lida de config/advquests.json (aceita comentarios // e /* */).
+// Os nomes dos campos no JSON sao em snake_case (ex.: spacingX -> spacing_x).
+//
 public final class AdvQuestsConfig {
     public static final String FILE_NAME = "advquests.json";
     private static final String DEFAULT_RESOURCE = "/advquests_default_config.json";
@@ -39,6 +39,9 @@ public final class AdvQuestsConfig {
     public String itemDisplay = "requirements";
     public int maxItemTasks = 6;
     public String hiddenAdvancements = "invisible";
+    public boolean silenceAutoAdvancements = true;
+    public String layout = "compact";
+    public int maxColumnSize = 5;
     public double spacingX = 1.5;
     public double spacingY = 1.5;
     public Map<String, String> shapes = new LinkedHashMap<>(Map.of(
@@ -56,19 +59,43 @@ public final class AdvQuestsConfig {
         public List<String> match = new ArrayList<>();
     }
 
-    /** Resultado de encaixar uma aba (advancement raiz) em um grupo. */
-    public record GroupMatch(GroupDef group, int order) {
+    /**
+     * Resultado de encaixar uma aba (advancement raiz) em um grupo.
+     *
+     * @param order   posicao do padrao dentro do "match" do grupo (ordem dos capitulos)
+     * @param pattern padrao que casou, ou null se a aba caiu no default_group
+     */
+    public record GroupMatch(GroupDef group, int order, String pattern) {
     }
 
+    /**
+     * Encontra o grupo de uma aba. Vence o padrao MAIS ESPECIFICO entre todos os grupos
+     * (ID exato > referencia de aba "mod:aba" > curinga com ':' > namespace "mod"); em empate,
+     * vence o que aparece primeiro na config. Assim da para deixar "create" no grupo Tech e mandar
+     * so uma aba do Create para outro grupo com "create:alguma_aba", em qualquer ordem.
+     */
     public GroupMatch findGroup(String rootId) {
+        GroupMatch best = null;
+        int bestScore = Glob.NO_MATCH;
         for (GroupDef g : groups) {
             for (int i = 0; i < g.match.size(); i++) {
-                if (Glob.matches(g.match.get(i), rootId)) {
-                    return new GroupMatch(g, i);
+                String p = g.match.get(i);
+                int score = Glob.tabSpecificity(p, rootId);
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = new GroupMatch(g, i, p.trim());
                 }
             }
         }
-        return new GroupMatch(defaultGroup, Integer.MAX_VALUE);
+        return best != null ? best : new GroupMatch(defaultGroup, Integer.MAX_VALUE, null);
+    }
+
+    /** A aba inteira (pelo ID do advancement raiz) esta em "exclude"? Aceita referencias de aba "mod:aba". */
+    public boolean isTabExcluded(String rootId) {
+        for (String p : exclude) {
+            if (Glob.tabSpecificity(p, rootId) != Glob.NO_MATCH) return true;
+        }
+        return false;
     }
 
     public boolean isExcluded(String advancementId) {
@@ -122,6 +149,8 @@ public final class AdvQuestsConfig {
         }
         if (progressionMode == null) progressionMode = "default";
         if (hiddenAdvancements == null) hiddenAdvancements = "invisible";
+        if (layout == null) layout = "compact";
+        if (maxColumnSize < 1) maxColumnSize = 5;
         if (spacingX <= 0) spacingX = 1.5;
         if (spacingY <= 0) spacingY = 1.5;
     }

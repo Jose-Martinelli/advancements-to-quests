@@ -13,6 +13,7 @@ Mod para **Minecraft Forge 1.20.1** que converte todos os advancements registrad
 | Loader | Forge 47.x (`1.20.1`) |
 | Dependência obrigatória | FTB Quests `2001.4+` |
 | Licença | [LGPL-3.0](LICENSE.txt) |
+| Autor | Droiderbr |
 
 ## Pré-requisitos
 
@@ -86,6 +87,7 @@ Formato SNBT alinhado ao FTB Quests **2001.4.22** (1.20.1).
   - Posição e dependências seguem a árvore original.
   - Formato/tamanho por tipo (task, goal, challenge).
   - Ocultos: só aparecem depois de completados (configurável).
+  - Concedidos sozinhos (gatilho `minecraft:tick`, localização ou inventário sem condições, como as raízes de abas de mods ganhas ao entrar no mundo): completam **sem notificação** de "quest completed" (`silence_auto_advancements`).
 - **IDs determinísticos** (hash do ID do advancement + tag `advquests`): regenerar não apaga progresso.
 - **Conteúdo manual do FTB Quests não é tocado** (só entradas com a tag do mod).
 - Capítulo de mod removido do pack é apagado automaticamente.
@@ -96,7 +98,7 @@ Criado na primeira execução; aceita comentários `//` e `/* */` (JSON leniente
 
 Não usa variáveis de ambiente nem `.env` — só este JSON em disco.
 
-O mais importante são os **grupos**: cada aba entra no primeiro grupo cujo `match` casar com o ID do advancement raiz.
+O mais importante são os **grupos**: cada aba entra no grupo cujo `match` casar com o ID do advancement raiz. Se padrões de grupos diferentes casarem com a mesma aba, vence o **mais específico** (ID exato > referência de aba > curinga com `:` > namespace); em empate, vence o grupo que vem primeiro.
 
 ```json
 "groups": [
@@ -109,9 +111,21 @@ Padrões aceitos (`match` e `exclude`):
 
 - `"botania"` — namespace inteiro (`botania:*`)
 - `"minecraft:story/*"` — curinga (`*` / `?`)
-- `"create:root"` — aba/advancement específico
+- `"botania:main"` — **referência de aba**: casa com a raiz `botania:main/root` (útil quando um mod tem várias abas)
+- `"create:root"` — ID exato do advancement raiz/advancement
 
 Abas sem match vão para `default_group` (`null` = sem grupo).
+
+Exemplo: o mod inteiro no grupo Tech, mas uma aba dele em Magic (a ordem dos grupos não importa):
+
+```json
+"groups": [
+  { "id": "tech",  "match": ["somemod"] },
+  { "id": "magic", "match": ["somemod:arcane"] }
+]
+```
+
+Para descobrir as abas e suas referências, use `/advquests tabs` (ou `/advquests tabs <modid>`) no jogo: lista cada aba com a referência (clique copia), o título e o grupo em que caiu com a config atual.
 
 | Opção | Efeito resumido |
 |---|---|
@@ -123,7 +137,8 @@ Abas sem match vão para `default_group` (`null` = sem grupo).
 | `show_rewards` / `max_reward_items` | Exibe recompensas do advancement (sem duplicar entrega) |
 | `item_display` / `max_item_tasks` | Tasks de item vs task de advancement |
 | `hidden_advancements` | `invisible` / `visible` / `skip` |
-| `spacing_x` / `spacing_y` | Escala das posições da árvore de advancements |
+| `layout` / `max_column_size` | `compact` (filhos em grade, padrão) ou `vanilla`; máximo de quests por coluna |
+| `spacing_x` / `spacing_y` | Escala das posições calculadas |
 | `shapes` / `sizes` | Formato e tamanho por frame (`task` / `goal` / `challenge`) |
 | `exclude` | Globs de advancements/abas ignorados |
 | `groups` / `default_group` | Organização dos capítulos |
@@ -158,6 +173,7 @@ Mantém task de advancement quando não dá para representar com itens (NBT, dur
 |---|---|
 | `/advquests regenerate` | Regenera a partir da config e roda `/ftbquests reload` |
 | `/advquests regenerate reset_layout` | Igual, descartando posições manuais |
+| `/advquests tabs [modid]` | Lista as abas de advancements, a referência para `match`/`exclude` e o grupo de cada uma |
 
 ## Arquivos em runtime (servidor)
 
